@@ -147,23 +147,32 @@
     var panel = document.getElementById(btn.getAttribute('aria-controls'));
     if (!panel) return;
 
+    var onEnd = function () {
+      if (btn.getAttribute('aria-expanded') === 'true') panel.style.height = 'auto';
+      else panel.hidden = true;
+      panel.removeEventListener('transitionend', onEnd);
+    };
+
     if (btn.getAttribute('aria-expanded') === 'true') {
       panel.style.height = 'auto';
+    } else {
+      panel.hidden = true;
     }
 
     btn.addEventListener('click', function () {
       var open = btn.getAttribute('aria-expanded') === 'true';
       btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      panel.removeEventListener('transitionend', onEnd);
+
       if (open) {
         panel.style.height = panel.scrollHeight + 'px';
         requestAnimationFrame(function () { panel.style.height = '0px'; });
+        panel.addEventListener('transitionend', onEnd);
       } else {
-        panel.style.height = panel.scrollHeight + 'px';
-        var done = function () {
-          panel.style.height = 'auto';
-          panel.removeEventListener('transitionend', done);
-        };
-        panel.addEventListener('transitionend', done);
+        panel.hidden = false;
+        panel.style.height = '0px';
+        requestAnimationFrame(function () { panel.style.height = panel.scrollHeight + 'px'; });
+        panel.addEventListener('transitionend', onEnd);
       }
     });
   });
@@ -273,7 +282,16 @@
 
     form.querySelectorAll('input,select,textarea').forEach(function (el) {
       el.addEventListener('input', function () {
-        if (el.type !== 'checkbox') setError(el, '');
+        if (el.type === 'checkbox') {
+          var cw = el.closest('.consent');
+          if (cw && el.checked) {
+            cw.classList.remove('has-error');
+            var ce = cw.querySelector('.consent__err');
+            if (ce) ce.textContent = '';
+          }
+          return;
+        }
+        setError(el, '');
       });
     });
   });
