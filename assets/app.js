@@ -112,10 +112,19 @@
     var revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        revealObserver.unobserve(entry.target);
+        showReveal(entry.target);
       });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+
+    var pendingReveal = [];
+
+    function showReveal(el) {
+      if (!el || el.classList.contains('is-in')) return;
+      el.classList.add('is-in');
+      revealObserver.unobserve(el);
+      var at = pendingReveal.indexOf(el);
+      if (at > -1) pendingReveal.splice(at, 1);
+    }
 
     revealGroups.forEach(function (group) {
       [].slice.call(document.querySelectorAll(group.sel)).forEach(function (el, i) {
@@ -127,9 +136,21 @@
           el.classList.remove('reveal', 'reveal--x', 'is-in');
           el.style.removeProperty('--rd');
         });
+        pendingReveal.push(el);
         revealObserver.observe(el);
       });
     });
+
+    /* 앵커로 건너뛰거나 빠르게 지나간 구간은 숨긴 채 두지 않는다 */
+    var settleTimer = null;
+    window.addEventListener('scroll', function () {
+      if (settleTimer) window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(function () {
+        pendingReveal.slice().forEach(function (el) {
+          if (el.getBoundingClientRect().bottom < 80) showReveal(el);
+        });
+      }, 140);
+    }, { passive: true });
   }
 
   /* ---------- 현재 섹션 내비 표시 ---------- */
