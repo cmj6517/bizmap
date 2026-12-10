@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>모바일 검수용 임시 프리뷰</title>
+<style>
+  body{margin:0;background:#222;color:#ddd;font-family:sans-serif;display:flex;gap:16px;padding:16px;align-items:flex-start;flex-wrap:wrap}
+  figure{margin:0}
+  figcaption{font-size:12px;padding:4px 0}
+  iframe{width:390px;height:844px;border:0;background:#fff;display:block}
+  pre{flex:1;min-width:320px;font-size:11px;line-height:1.5;white-space:pre-wrap;max-height:900px;overflow:auto}
+</style>
+</head>
+<body>
+  <figure>
+    <figcaption>390px · 서비스 카드 01~05</figcaption>
+    <iframe id="f1" src="/" title="mobile services top"></iframe>
+  </figure>
+  <figure>
+    <figcaption>390px · 서비스 카드 06~10</figcaption>
+    <iframe id="f2" src="/" title="mobile services bottom"></iframe>
+  </figure>
+  <pre id="out">measuring…</pre>
+<script>
+(function(){
+  function rows(doc){
+    var out=[];
+    var grid=doc.querySelector('.svc-grid');
+    var gc=grid?getComputedStyle(grid):null;
+    out.push('grid cols: '+(gc?gc.gridTemplateColumns:'-')+' | gap: '+(gc?gc.gap:'-'));
+    out.push('viewport in frame: '+doc.documentElement.clientWidth+'x'+doc.documentElement.clientHeight);
+    doc.querySelectorAll('.svc, .svc-cta').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      var cs=getComputedStyle(el);
+      var no=el.querySelector('.svc__no');
+      out.push((no?no.textContent.trim():'CTA')+': h='+Math.round(r.height)+' w='+Math.round(r.width)
+        +' minH='+cs.minHeight+' height='+cs.height+' ar='+cs.aspectRatio
+        +' top='+Math.round(r.top+ (el.ownerDocument.defaultView.scrollY)));
+    });
+    return out.join('\n');
+  }
+  function ready(fr){
+    fr.addEventListener('load', function(){
+      var d=fr.contentDocument, w=fr.contentWindow;
+      w.scrollTo(0, d.querySelector('#services').offsetTop);
+      setTimeout(function(){
+        var n = fr.id==='f1' ? '05' : '08';
+        var target=[].slice.call(d.querySelectorAll('.svc__no')).filter(function(p){return p.textContent.trim()===n})[0];
+        if(target){ w.scrollTo(0, target.getBoundingClientRect().top + w.scrollY - 80); }
+        document.getElementById('out').textContent = rows(d);
+      }, 800);
+    });
+  }
+  ready(document.getElementById('f1'));
+  ready(document.getElementById('f2'));
+})();
+</script>
+</body>
+</html>
