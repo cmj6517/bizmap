@@ -38,6 +38,8 @@
     document.getElementById('row').querySelectorAll('figure')[1].remove();
     document.getElementById('row').querySelectorAll('figure')[1].remove();
     outEl.style.display = 'none';
+    m.setAttribute('aria-hidden', 'true');
+    m.setAttribute('tabindex', '-1');
   }
 
   function prep(fr){
