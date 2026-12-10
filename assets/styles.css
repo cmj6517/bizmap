@@ -185,7 +185,7 @@ section[id]{scroll-margin-top:88px}
 
 /* ---------- services ---------- */
 .svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
-.svc{background:var(--white);color:var(--ink);border-radius:var(--radius);padding:26px 26px 24px;display:flex;flex-direction:column;gap:14px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.svc{background:var(--white);color:var(--ink);border-radius:var(--radius);padding:26px 26px 24px;display:flex;flex-direction:column;gap:14px;height:auto;min-height:0;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .svc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .svc__top{display:flex;align-items:center;gap:16px}
 .svc__ico{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,162,75,.65);display:grid;place-items:center;flex:none;color:var(--gold-ink)}
@@ -196,7 +196,7 @@ section[id]{scroll-margin-top:88px}
 .svc__foot{border-top:1px solid var(--line-soft);padding-top:14px;display:flex;flex-direction:column;gap:4px}
 .svc__label{font-size:12px;color:var(--gold-ink)}
 .svc__names{font-size:14px;color:var(--ink);line-height:1.6}
-.svc-cta{border:1px solid rgba(201,162,75,.55);border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;justify-content:center;gap:12px;transition:background .25s var(--ease),border-color .25s}
+.svc-cta{grid-column:span 2;border:1px solid rgba(201,162,75,.55);border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;justify-content:center;gap:12px;height:auto;min-height:0;transition:background .25s var(--ease),border-color .25s}
 .svc-cta:hover{background:rgba(201,162,75,.08);border-color:var(--gold)}
 .svc-cta p{font-size:13px;color:var(--gold)}
 .svc-cta h3{font-size:19px;line-height:1.6;color:var(--cream);letter-spacing:-.015em}
@@ -522,6 +522,8 @@ section[id]{scroll-margin-top:88px}
   .ticker__item::after{margin-left:22px}
   .section{padding:56px 0}
   .svc-grid,.steps,.case-grid,.experts-grid,.principle-grid{grid-template-columns:minmax(0,1fr)}
+  /* 1열에서는 CTA가 2칸을 차지하면 암묵적 열이 생겨 카드가 0px로 찌그러진다 */
+  .svc-cta{grid-column:auto;padding:26px 22px}
   .expert--wide{grid-column:auto;padding:24px}
   .expert{padding:22px;gap:16px}
   .avatar{width:54px;height:54px}

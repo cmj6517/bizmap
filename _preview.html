@@ -26,6 +26,13 @@
 (function(){
   function rows(doc){
     var out=[];
+    out.push('doc scrollWidth/clientWidth: '+doc.documentElement.scrollWidth+' / '+doc.documentElement.clientWidth);
+    var tall=[];
+    doc.querySelectorAll('.section *').forEach(function(el){
+      var h=el.getBoundingClientRect().height;
+      if(h>700 && el.children.length<2){ tall.push(el.className+'='+Math.round(h)); }
+    });
+    out.push('tall leaf blocks(>700px): '+(tall.slice(0,12).join(', ')||'none'));
     var grid=doc.querySelector('.svc-grid');
     var gc=grid?getComputedStyle(grid):null;
     out.push('grid cols: '+(gc?gc.gridTemplateColumns:'-')+' | gap: '+(gc?gc.gap:'-'));
