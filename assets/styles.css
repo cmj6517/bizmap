@@ -243,36 +243,16 @@ section[id]{scroll-margin-top:88px}
 .quote h2{font-size:46px;line-height:1.35;font-weight:300;letter-spacing:-.03em;color:var(--cream)}
 .quote p{font-size:17px;line-height:1.8;color:rgba(247,243,232,.82);max-width:640px}
 
-/* ---------- experts : 카드뉴스 ---------- */
-.cardnews{margin-top:44px}
-.cardnews__bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.cardnews__hint{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.cardnews__hint .hint--short{display:none}
-.cardnews__hint::before{content:"";width:24px;height:1px;background:var(--gold);flex:none}
-.cardnews__nav{display:flex;align-items:center;gap:10px;flex:none}
-.cbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);background:transparent;transition:background .22s var(--ease),border-color .22s,color .22s,transform .22s var(--ease),opacity .22s}
-.cbtn svg{width:16px;height:16px}
-.cbtn:hover:not(:disabled){background:var(--green);border-color:var(--green);color:var(--cream);transform:translateY(-1px)}
-.cbtn:active:not(:disabled){transform:translateY(0) scale(.96)}
-.cbtn:disabled{opacity:.3;cursor:default}
-.cardnews__pos{min-width:66px;text-align:center;font-size:12.5px;letter-spacing:.08em;color:var(--gold-ink);font-variant-numeric:tabular-nums}
-
-.cn-rail{
-  display:flex;align-items:stretch;gap:16px;
-  margin:0 -4px;padding:24px 4px 10px;
-  overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;
-  scroll-padding-left:4px;
-  scroll-behavior:smooth;
-  scrollbar-width:none;-ms-overflow-style:none;
+/* ---------- experts : 전문위원 카드 그리드 (상하 나열) ---------- */
+.experts-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;align-items:stretch;
+  margin-top:44px;
 }
-.cn-rail::-webkit-scrollbar{display:none}
-.cn-rail:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:16px}
 .cn-card{
-  position:relative;flex:0 0 calc((100% - 36px) / 3);
-  scroll-snap-align:start;
+  position:relative;
   background:var(--white);border:1px solid rgba(222,213,193,.9);border-radius:var(--radius-lg);
-  padding:26px 26px 24px;min-height:348px;
+  padding:26px 26px 24px;
   display:flex;flex-direction:column;gap:6px;overflow:hidden;
   box-shadow:0 16px 34px -34px rgba(10,44,33,.5);
   transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .4s var(--ease);
@@ -297,10 +277,6 @@ section[id]{scroll-margin-top:88px}
 .cn-card .tags{margin-top:14px}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .cn-card .tags .chip{font-size:12px}
-.cn-dots{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
-.cn-dot{width:8px;height:8px;padding:0;border-radius:999px;background:#cec5ad;transition:width .32s var(--ease),background .32s var(--ease)}
-.cn-dot:hover{background:#a9996f}
-.cn-dot.is-active{width:26px;background:var(--gold)}
 .experts-note{margin-top:24px;font-size:13px;color:var(--muted)}
 
 /* ---------- process ---------- */
@@ -521,7 +497,7 @@ section[id]{scroll-margin-top:88px}
   .ticker__item{font-size:15px;padding:16px 0;gap:22px}
   .ticker__item::after{margin-left:22px}
   .section{padding:56px 0}
-  .svc-grid,.steps,.case-grid,.experts-grid,.principle-grid{grid-template-columns:minmax(0,1fr)}
+  .svc-grid,.steps,.case-grid,.principle-grid{grid-template-columns:minmax(0,1fr)}
   /* 1열에서는 CTA가 2칸을 차지하면 암묵적 열이 생겨 카드가 0px로 찌그러진다 */
   .svc-cta{grid-column:auto;padding:26px 22px}
   .expert--wide{grid-column:auto;padding:24px}
@@ -614,29 +590,17 @@ section[id]{scroll-margin-top:88px}
 .apply-cta{transition:box-shadow .5s var(--ease)}
 .apply-cta:hover{box-shadow:0 34px 60px -46px rgba(10,44,33,.85)}
 
-/* ---------- responsive : card news & header ---------- */
+/* ---------- responsive : expert grid & header ---------- */
 @media (max-width:1199.98px){
-  .cn-card{flex-basis:calc((100% - 16px) / 2);min-height:326px}
-}
-@media (max-width:979.98px){
-  .cn-card{min-height:310px}
+  .experts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:36px}
 }
 @media (max-width:809.98px){
-  .cardnews{margin-top:32px}
-  .cardnews__bar{padding-bottom:12px;gap:10px}
-  .cardnews__hint{font-size:12px;line-height:1.5;flex:1}
-  .cardnews__hint .hint--long{display:none}
-  .cardnews__hint .hint--short{display:inline}
-  .cardnews__hint::before{width:16px}
-  .cn-rail{gap:12px;padding-top:18px}
-  .cn-card{flex-basis:86%;min-height:0;padding:22px 22px 20px;border-radius:14px}
+  .experts-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:30px}
+  .cn-card{padding:22px 22px 20px;border-radius:14px}
   .cn-card__avatar{width:46px;height:46px;font-size:18px}
   .cn-card__name{font-size:20px}
   .cn-card__role{font-size:15px}
   .cn-card__desc{font-size:13.5px;line-height:1.75}
-  .cbtn{width:36px;height:36px}
-  .cardnews__pos{min-width:54px;font-size:12px}
-  .cn-dots{margin-top:10px}
   .stat__num{font-size:28px}
   .stat__label{font-size:11.5px;line-height:1.45;letter-spacing:-.02em}
 }
@@ -646,7 +610,6 @@ section[id]{scroll-margin-top:88px}
   .has-js .reveal,.has-js .reveal.is-in{opacity:1!important;transform:none!important;animation:none!important}
   .hero__bg::after{animation:none}
   .hero__in > *{animation:none}
-  .cn-rail{scroll-behavior:auto}
   .result__list li{animation:none}
   .btn::after{display:none}
   .opt[aria-pressed="true"] .opt__box{animation:none}

@@ -103,7 +103,6 @@
     { sel: '.apply-info', step: 0 },
     { sel: '.job', step: 70 },
     { sel: '.careers__note', step: 0 },
-    { sel: '.cardnews__bar', step: 0 },
     { sel: '.cn-card', step: 60 },
     { sel: '.experts-note', step: 0 }
   ];
@@ -171,104 +170,6 @@
       var section = document.getElementById(id);
       if (section) sectionObserver.observe(section);
     });
-  }
-
-  /* ---------- 전문위원 카드뉴스 ---------- */
-  var cardnews = document.querySelector('[data-cardnews]');
-  if (cardnews) {
-    var rail = cardnews.querySelector('[data-cn-rail]');
-    var cards = [].slice.call(cardnews.querySelectorAll('[data-cn-card]'));
-    var dotsWrap = cardnews.querySelector('[data-cn-dots]');
-    var posEl = cardnews.querySelector('[data-cn-pos]');
-    var prevBtn = cardnews.querySelector('[data-cn-prev]');
-    var nextBtn = cardnews.querySelector('[data-cn-next]');
-    var dots = [];
-    var pages = 0;
-
-    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    var maxScroll = function () { return Math.max(0, rail.scrollWidth - rail.clientWidth); };
-
-    function metrics() {
-      var styles = window.getComputedStyle(rail);
-      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
-      var cardW = cards.length ? cards[0].getBoundingClientRect().width : 0;
-      return { gap: gap, step: cardW + gap };
-    }
-
-    function activeIndex() {
-      var step = metrics().step;
-      if (!step) return 0;
-      var max = maxScroll();
-      var i = Math.round(rail.scrollLeft / step);
-      if (rail.scrollLeft >= max - 2) i = Math.max(0, Math.round(max / step));
-      return Math.min(Math.max(i, 0), Math.max(pages - 1, 0));
-    }
-
-    function scrollToPage(i) {
-      var step = metrics().step;
-      if (!step) return;
-      var left = Math.min(Math.max(i, 0) * step, maxScroll());
-      if (rail.scrollTo) rail.scrollTo({ left: left, behavior: reduceMotion ? 'auto' : 'smooth' });
-      else rail.scrollLeft = left;
-    }
-
-    function sync() {
-      var i = activeIndex();
-      if (posEl) posEl.textContent = pad(i + 1) + ' / ' + pad(cards.length);
-      dots.forEach(function (dot, k) {
-        dot.classList.toggle('is-active', k === i);
-        dot.setAttribute('aria-current', k === i ? 'true' : 'false');
-      });
-      if (prevBtn) prevBtn.disabled = rail.scrollLeft <= 2;
-      if (nextBtn) nextBtn.disabled = rail.scrollLeft >= maxScroll() - 2;
-    }
-
-    function buildDots() {
-      var step = metrics().step;
-      var next = step ? Math.max(1, Math.round(maxScroll() / step) + 1) : 1;
-      if (next === pages) { sync(); return; }
-      pages = next;
-      dotsWrap.innerHTML = '';
-      dots = [];
-      for (var k = 0; k < pages; k += 1) {
-        (function (index) {
-          var dot = document.createElement('button');
-          dot.type = 'button';
-          dot.className = 'cn-dot';
-          dot.setAttribute('aria-label', (index + 1) + '번째 카드 보기');
-          dot.addEventListener('click', function () { scrollToPage(index); });
-          dotsWrap.appendChild(dot);
-          dots.push(dot);
-        })(k);
-      }
-      sync();
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', function () { scrollToPage(activeIndex() - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { scrollToPage(activeIndex() + 1); });
-
-    rail.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        scrollToPage(activeIndex() + (e.key === 'ArrowRight' ? 1 : -1));
-      }
-    });
-
-    /* 트랙패드/터치 스와이프는 브라우저 스냅에 맡기고, 표시만 따라갑니다 */
-    var railTick = false;
-    rail.addEventListener('scroll', function () {
-      if (railTick) return;
-      railTick = true;
-      window.requestAnimationFrame(function () { railTick = false; sync(); });
-    }, { passive: true });
-
-    window.addEventListener('resize', function () {
-      window.requestAnimationFrame(buildDots);
-    });
-
-    buildDots();
-    window.addEventListener('load', buildDots);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildDots);
   }
 
   /* ---------- mobile nav ---------- */
