@@ -35,7 +35,7 @@
       if (l.href.indexOf('/assets/') > -1) l.href = l.href.split('?')[0] + CACHE;
     });
     var st = d.createElement('style');
-    st.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}.header{display:none!important}';
+    st.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}.header,.progress{display:none!important}';
     d.head.appendChild(st);
     return d;
   }
