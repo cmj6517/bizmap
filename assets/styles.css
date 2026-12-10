@@ -96,9 +96,9 @@ section[id]{scroll-margin-top:88px}
   transition:height .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease),border-color .3s var(--ease);
 }
 .header.is-stuck{
-  background:rgba(247,243,232,.93);
-  -webkit-backdrop-filter:saturate(1.15) blur(12px);
-  backdrop-filter:saturate(1.15) blur(12px);
+  background:rgba(247,243,232,.975);
+  -webkit-backdrop-filter:saturate(1.1) blur(10px);
+  backdrop-filter:saturate(1.1) blur(10px);
   border-bottom-color:rgba(222,213,193,.85);
   box-shadow:0 12px 34px -26px rgba(10,44,33,.8);
 }
