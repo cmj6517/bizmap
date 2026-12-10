@@ -5,86 +5,36 @@
 <meta name="robots" content="noindex,nofollow">
 <title>모바일 검수용 임시 프리뷰</title>
 <style>
-  body{margin:0;background:#222;color:#ddd;font-family:sans-serif;display:flex;gap:16px;padding:16px;align-items:flex-start;flex-wrap:wrap}
-  figure{margin:0}
-  figcaption{font-size:12px;padding:4px 0}
+  body{margin:0;background:#e8e4da;padding:16px}
   iframe{width:390px;height:844px;border:0;background:#fff;display:block}
-  iframe.wide{width:900px;height:700px}
-  iframe.desk{width:1280px;height:760px}
-  pre{flex:1;min-width:340px;font-size:11px;line-height:1.5;white-space:pre-wrap;max-height:900px;overflow:auto}
 </style>
 </head>
 <body>
-  <figure>
-    <figcaption>390px · 서비스 카드 01~05</figcaption>
-    <iframe id="f1" src="/?pv=4" title="mobile services top"></iframe>
-  </figure>
-  <figure>
-    <figcaption>390px · 서비스 카드 07~10</figcaption>
-    <iframe id="f2" src="/?pv=4" title="mobile services bottom"></iframe>
-  </figure>
-  <figure>
-    <figcaption>900px · 2열</figcaption>
-    <iframe id="f3" class="wide" src="/?pv=4" title="tablet services"></iframe>
-  </figure>
-  <figure>
-    <figcaption>1280px · 3열</figcaption>
-    <iframe id="f4" class="desk" src="/?pv=4" title="desktop services"></iframe>
-  </figure>
-  <pre id="out">measuring…</pre>
+  <iframe id="f" src="/?pv=5" title="비즈랩 모바일 390px"></iframe>
 <script>
 (function(){
-  var lines=[];
-  function report(name, doc, win){
-    var out=[];
-    out.push('['+name+'] viewport '+doc.documentElement.clientWidth+'x'+doc.documentElement.clientHeight
-      +' | scrollW '+doc.documentElement.scrollWidth);
-    var grid=doc.querySelector('.svc-grid');
-    var gc=getComputedStyle(grid);
-    out.push('  grid cols: '+gc.gridTemplateColumns);
-    var ctaEl=doc.querySelector('.svc-cta');
-    out.push('  CTA inline-style: '+(ctaEl.getAttribute('style')||'(none)')
-      +' | gridColumn='+getComputedStyle(ctaEl).gridColumn
-      +' | h='+Math.round(ctaEl.getBoundingClientRect().height));
-    var rows=[];
-    doc.querySelectorAll('.svc').forEach(function(el){
-      var r=el.getBoundingClientRect();
-      rows.push((el.querySelector('.svc__no').textContent.trim())+':'+Math.round(r.height)+'/w'+Math.round(r.width));
+  var at = (new URLSearchParams(location.search)).get('at') || null;
+  var fr = document.getElementById('f');
+  fr.addEventListener('load', function(){
+    var d = fr.contentDocument, w = fr.contentWindow;
+    [].slice.call(d.querySelectorAll('link[rel="stylesheet"]')).forEach(function(l){
+      if(l.href.indexOf('/assets/')>-1){ l.href = l.href.split('?')[0] + '?pv=5'; }
     });
-    out.push('  cards h/w: '+rows.join(' '));
-    var tall=[];
-    doc.querySelectorAll('#services *').forEach(function(el){
-      var h=el.getBoundingClientRect().height;
-      if(h>700 && el.children.length<2){ tall.push((el.className||el.tagName)+'='+Math.round(h)); }
-    });
-    out.push('  tall blocks in #services (>700px): '+(tall.slice(0,8).join(', ')||'none'));
-    lines.push(out.join('\n'));
-    document.getElementById('out').textContent=lines.join('\n\n');
-  }
-  function ready(fr, scrollToNo){
-    fr.addEventListener('load', function(){
-      var d=fr.contentDocument, w=fr.contentWindow;
-      // 캐시에 묻힌 옛 스타일을 물리치고 배포된 같은 파일을 새로 받아온다
-      [].slice.call(d.querySelectorAll('link[rel="stylesheet"]')).forEach(function(l){
-        if(l.href.indexOf('/assets/')>-1){ l.href = l.href.split('?')[0] + '?pv=4'; }
-      });
-      // 프레임 폭을 실제 기기 폭(390)으로 쓰기 위해 스크롤바 자리만 숨긴다
-      var st=d.createElement('style');
-      st.textContent='html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}';
-      d.head.appendChild(st);
-      setTimeout(function(){
-        var target = scrollToNo
-          ? [].slice.call(d.querySelectorAll('.svc__no')).filter(function(p){return p.textContent.trim()===scrollToNo})[0]
-          : d.querySelector('#services');
-        if(target){ w.scrollTo(0, target.getBoundingClientRect().top + w.scrollY - (scrollToNo?110:90)); }
-        setTimeout(function(){ report(fr.title, d, w); }, 250);
-      }, 500);
-    });
-  }
-  ready(document.getElementById('f1'), null);
-  ready(document.getElementById('f2'), '08');
-  ready(document.getElementById('f3'), null);
-  ready(document.getElementById('f4'), null);
+    var st = d.createElement('style');
+    st.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0}';
+    d.head.appendChild(st);
+    setTimeout(function(){
+      if(at){
+        var el = [].slice.call(d.querySelectorAll('.svc__no')).filter(function(p){ return p.textContent.trim() === at; })[0];
+        if(el){
+          var card = el.closest('.svc');
+          w.scrollTo(0, card.getBoundingClientRect().top + w.scrollY - 96);
+        }
+      } else {
+        w.scrollTo(0, d.querySelector('#services').getBoundingClientRect().top + w.scrollY - 24);
+      }
+    }, 400);
+  });
 })();
 </script>
 </body>
