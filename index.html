@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>비즈맵 자금조달</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday fintech, calm and trustworthy, like a shipped Korean app
+   IDEA a transit map: the company is the origin, funding programs are stations on a route
+   PICTURE a route line drawn on map paper (home) and the matched route as a vertical line of stations (result)
+   COLOUR white app ground, ink #10131a, route cobalt #2453ff, destination coral #ff6a3d, map paper #eef1ea
+   TYPE Pretendard throughout, heavy weights for titles and figures
+   LAYOUT phone: full screen app; desktop: same app inside a device frame, centred */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#10131a,#eef0f4);--sub:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e6e8ec,#2a2e35);--soft:light-dark(#f4f5f7,#1b1e23);--route:light-dark(#2453ff,#5b7fff);--routeSoft:light-dark(#e8edff,#1d2648);--dest:#ff6a3d;--paper:light-dark(#eef1ea,#1a1f1c);--err:light-dark(#e0263b,#ff6b7a);--desk:light-dark(#dfe3db,#0a0b0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:flex;justify-content:center}
+.phone{position:relative;width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.sbar{display:none}
+@media(min-width:600px){body{background:var(--desk)}.stage{align-items:center;padding:24px}.phone{width:390px;height:min(844px,calc(100% - 0px));border-radius:46px;border:10px solid #0d0e10;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 2px;font-size:14px;font-weight:600}.sbar i{font-style:normal;letter-spacing:1px}}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px 6px;padding-top:max(8px,env(safe-area-inset-top));min-height:56px}
+.icon{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.icon:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;padding-left:6px}
+.logo b{width:28px;height:28px;border-radius:9px;background:var(--route);display:grid;place-items:center}
+.ttl{flex:1;font-weight:700;font-size:17px;text-align:center;margin-right:44px}
+.prog{height:4px;background:var(--soft);margin:0 20px;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--route);border-radius:4px;transition:width .35s ease}
+.view{flex:1;overflow-y:auto;padding:8px 20px 28px;-webkit-overflow-scrolling:touch}
+.foot{padding:12px 20px;padding-bottom:max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.btn{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--route);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:active{transform:scale(.985)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
+h1{font-size:26px;line-height:1.25;letter-spacing:-.03em;margin:10px 0 6px;font-weight:800;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 22px;font-size:15px}
+.note{font-size:13px;color:var(--sub);margin:10px 0 0}
+</style>
+<div class="stage"><div class="phone" id="phone">
+  <div class="sbar"><span>9:41</span><i>▮▮▮ ◔ ▬</i></div>
+  <div class="top" id="top"></div>
+  <div id="progWrap"></div>
+  <main class="view" id="view"></main>
+  <div class="foot" id="foot"></div>
+</div></div>
+
+<style>
+.map{position:relative;border-radius:22px;background:var(--paper);overflow:hidden;margin:4px 0 22px;aspect-ratio:340/230}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map svg text{font-size:12.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.dash{stroke-dasharray:6 8;animation:run 1.6s linear infinite}
+@keyframes run{to{stroke-dashoffset:-28}}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.kpi div{background:var(--soft);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:20px;font-weight:800}
+.kpi span{font-size:13px;color:var(--sub)}
+.kinds{display:grid;gap:10px}
+.kind{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px}
+.kind em{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;font-size:14px}
+.kind p{margin:0;font-size:14px;color:var(--sub)}
+.kind strong{font-size:16px}
+.sec{font-size:15px;font-weight:700;margin:26px 0 10px}
+</style>
+
+<style>
+.f{margin-bottom:22px}
+.f>label,.f>.lb{display:block;font-size:14px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.f>label s,.f>.lb s{text-decoration:none;color:var(--dest)}
+.in{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;font-size:17px;background:var(--bg);outline:none;transition:border-color .15s}
+textarea.in{padding:14px 16px;min-height:96px;resize:vertical;line-height:1.5}
+.in:focus{border-color:var(--route)}
+.bad .in{border-color:var(--err)}
+.msg{display:none;color:var(--err);font-size:13px;margin-top:6px}
+.bad .msg{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--route);background:var(--routeSoft);color:var(--route)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2 .chip{border-radius:14px;min-height:52px}
+.amt{background:var(--soft);border-radius:18px;padding:18px 16px 12px}
+.amt b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--route)}
+input[type=range]{width:100%;height:44px;-webkit-appearance:none;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(var(--route),var(--route)) 0/var(--p,30%) 100% no-repeat,var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--route);margin-top:-11px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--route)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--route)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.step{font-size:14px;font-weight:700;color:var(--route);margin-top:14px}
+</style>
+
+<style>
+.hero{background:var(--route);color:#fff;border-radius:22px;padding:20px;margin:6px 0 20px}
+.hero span{font-size:14px;opacity:.85}
+.hero b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0}
+.hero p{margin:0;font-size:14px;opacity:.85}
+.route{position:relative;padding-left:34px}
+.route::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:6px;border-radius:6px;background:var(--route)}
+.stn{position:relative;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.stn::before{content:"";position:absolute;left:-31px;top:18px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:5px solid var(--route)}
+.stn.top1::before{border-color:var(--dest)}
+.stn h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.stn h3 span{white-space:nowrap;color:var(--route);font-size:15px}
+.stn.top1 h3 span{color:var(--dest)}
+.stn p{margin:2px 0 10px;font-size:13px;color:var(--sub)}
+.meter{height:6px;border-radius:6px;background:var(--soft);overflow:hidden;margin-bottom:10px}
+.meter i{display:block;height:100%;background:var(--route)}
+.stn.top1 .meter i{background:var(--dest)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+.facts div{background:var(--soft);border-radius:10px;padding:8px}
+.facts small{display:block;color:var(--sub);font-size:12px}
+.facts b{white-space:nowrap;font-size:14px}
+.why{font-size:13px;color:var(--sub);margin:8px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--routeSoft);color:var(--route);margin-left:6px;vertical-align:2px}
+.summ{border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin-bottom:22px}
+.summ div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.summ div:last-child{border:0}
+.summ span{color:var(--sub);flex:none}
+.summ b{text-align:right;font-weight:600}
+.agree{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:8px}
+.ck{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;cursor:pointer;font-size:15px}
+.ck+.ck{border-top:1px solid var(--line)}
+.ck.all{background:var(--soft);font-weight:700}
+.ck input{width:22px;height:22px;accent-color:var(--route);flex:none}
+.ck em{font-style:normal;color:var(--sub);font-size:13px;margin-left:auto}
+.done{text-align:center;padding-top:20px}
+.seal{width:96px;height:96px;margin:10px auto 18px;border-radius:50%;background:var(--routeSoft);display:grid;place-items:center}
+.ticket{background:var(--soft);border-radius:16px;padding:14px;margin:18px 0;font-size:14px;color:var(--sub)}
+.ticket b{display:block;font-size:22px;color:var(--ink);letter-spacing:.02em}
+.tl{text-align:left;margin:0;padding:0;list-style:none}
+.tl li{position:relative;padding:0 0 18px 30px;font-size:15px}
+.tl li::before{content:"";position:absolute;left:5px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.tl li.on::before{background:var(--route)}
+.tl li::after{content:"";position:absolute;left:10px;top:22px;bottom:2px;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl small{display:block;color:var(--sub);font-size:13px}
+.toast{position:absolute;left:20px;right:20px;bottom:96px;background:#10131a;color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=v=>{const e=Math.floor(v/100),c=Math.round((v%100)/10);return (e?e+'억':'')+(e&&c?' ':'')+(c?c+'천만':'')+'원'};
+const IND=['제조','IT·SW','바이오·헬스','유통·서비스','콘텐츠','기타'];
+const SALES=['매출 없음','1억 미만','1억~10억','10억~50억','50억 이상'];
+const EMP=['1~4명','5~9명','10~49명','50명 이상'];
+const USE=['운전자금','시설자금','R&D','채용·인건비','수출·해외','마케팅'];
+const WHEN=['1개월 이내','3개월 이내','6개월 이내','미정'];
+const CERT=['벤처기업','이노비즈','메인비즈','기업부설연구소','특허 보유','수출 실적','정책자금 이용 이력'];
+const TIME=['오전 (9~12시)','오후 (13~18시)','상관없음'];
+const yr=new Date().getFullYear();
+const YEARS=Array.from({length:30},(_,i)=>yr-i);
+let S={screen:'home',step:0,d:{name:'',biz:'',year:yr-3,type:'법인',ind:'',sales:'',emp:'',amt:300,use:[],when:'',certs:[]},a:{person:'',role:'',email:'',phone:'',time:'상관없음',memo:'',ag1:false,ag2:false,ag3:false},err:{},no:''};
+try{const s=JSON.parse(localStorage.getItem('bizmap-draft')||'null');if(s&&s.d)Object.assign(S.d,s.d),Object.assign(S.a,s.a||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('bizmap-draft',JSON.stringify({d:S.d,a:S.a}))}catch(e){}};
+
+const STEPS=[
+ {t:'회사 기본 정보',q:'어떤 회사인지\n알려주세요',sub:'사업자 정보로 받을 수 있는 자금 범위를 좁혀요.'},
+ {t:'업종과 규모',q:'업종과 규모를\n선택해주세요',sub:'매출과 인원은 대략적인 구간이면 충분해요.'},
+ {t:'필요한 자금',q:'얼마가, 언제\n필요하세요?',sub:'금액과 용도에 맞는 자금 노선을 찾아요.'},
+ {t:'보유 인증',q:'갖고 계신 인증이\n있나요?',sub:'인증이 있으면 한도와 금리가 유리해져요. 없으면 넘어가도 돼요.'}];
+
+const chips=(k,arr,multi,cls='chips')=>`<div class="${cls}">${arr.map(v=>{const on=multi?S.d[k].includes(v):S.d[k]===v;return `<button type="button" class="chip" data-chip="${k}" data-m="${multi?1:0}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}).join('')}</div>`;
+const field=(id,label,req,html,msg)=>`<div class="f${S.err[id]?' bad':''}" id="f-${id}"><${html.startsWith('<div')?'div class="lb"':'label for="'+id+'"'}>${label}${req?' <s>*</s>':''}</${html.startsWith('<div')?'div':'label'}>${html}<div class="msg">${msg||''}</div></div>`;
+const inp=(id,obj,ph,type='text',mode='')=>`<input class="in" id="${id}" data-o="${obj}" data-k="${id}" type="${type}" ${mode?`inputmode="${mode}"`:''} placeholder="${ph}" value="${esc(S[obj][id])}" autocomplete="off">`;
+
+function home(){return `
+<h1>우리 회사가 받을 수 있는 자금, 노선도로 보여드려요</h1>
+<p class="lead">질문 4단계에 답하면 정책자금·보증·R&D·투자 중 맞는 길을 찾아드려요.</p>
+<div class="map" aria-label="자금 노선도">
+<svg viewBox="0 0 340 230" preserveAspectRatio="xMidYMid meet">
+ <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
+ <rect width="340" height="230" fill="url(#g)" color="var(--ink)"/>
+ <path d="M-10 170 C60 150 90 200 170 175 S280 120 350 140" stroke="#bcd3c0" stroke-width="18" fill="none" opacity=".55"/>
+ <path d="M40 185 L40 120 Q40 95 65 95 L135 95 Q160 95 160 70 L160 55 Q160 40 175 40 L285 40" fill="none" stroke="var(--route)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M160 95 L240 95 Q265 95 265 120 L265 175" fill="none" stroke="var(--route)" stroke-width="9" stroke-linecap="round" opacity=".35"/>
+ <path d="M40 185 L40 120 Q40 95 65 95 L135 95 Q160 95 160 70 L160 55 Q160 40 175 40 L285 40" fill="none" stroke="#fff" stroke-width="2.5" class="dash" opacity=".9"/>
+ <g fill="var(--bg)" stroke="var(--route)" stroke-width="4"><circle cx="100" cy="95" r="8"/><circle cx="160" cy="60" r="8"/><circle cx="220" cy="40" r="8"/><circle cx="265" cy="160" r="7" opacity=".5"/></g>
+ <circle cx="285" cy="40" r="13" fill="var(--dest)"/><circle cx="285" cy="40" r="5" fill="#fff"/>
+ <rect x="24" y="180" width="32" height="32" rx="9" fill="var(--ink)"/><path d="M33 204v-10l7-5 7 5v10z" fill="var(--bg)"/>
+ <text x="64" y="206">우리 회사</text><text x="74" y="82">보증</text><text x="172" y="66">정책자금</text><text x="200" y="24">R&amp;D</text><text x="246" y="194">투자</text><text x="262" y="72">자금 확보</text>
+</svg></div>
+<div class="kpi"><div><b>4단계</b><span>간단 진단</span></div><div><b>3분</b><span>평균 소요</span></div><div><b>무료</b><span>전문가 상담</span></div></div>
+<div class="sec">비즈맵이 연결하는 자금</div>
+<div class="kinds">
+ <div class="kind"><em style="background:var(--route)">융자</em><div><strong>정책자금</strong><p>중진공·소진공 등 저금리 정부 융자</p></div></div>
+ <div class="kind"><em style="background:#18a058">보증</em><div><strong>보증서 대출</strong><p>기보·신보·지역신보 보증으로 은행 대출</p></div></div>
+ <div class="kind"><em style="background:#8a4dff">출연</em><div><strong>R&amp;D 과제</strong><p>갚지 않는 정부 연구개발 지원금</p></div></div>
+ <div class="kind"><em style="background:var(--dest)">투자</em><div><strong>투자 연계</strong><p>TIPS·VC 등 지분 투자 연결</p></div></div>
+</div>
+<p class="note">${S.d.name?`작성 중인 진단이 있어요 · ${esc(S.d.name)}`:'입력하신 정보는 상담 목적 외에 쓰지 않아요.'}</p>`}
+
+function stepView(){const i=S.step,st=STEPS[i];let b='';
+ if(i===0)b=field('name','법인명(상호)',1,inp('name','d','예) 주식회사 비즈맵'),'법인명을 입력해주세요')
+  +field('biz','사업자등록번호',1,inp('biz','d','000-00-00000','text','numeric'),'숫자 10자리를 확인해주세요')
+  +`<div class="row2">`+field('type','기업 형태',0,`<select class="in" id="type" data-o="d" data-k="type">${['법인','개인'].map(v=>`<option${S.d.type===v?' selected':''}>${v}</option>`).join('')}</select>`)
+  +field('year','설립 연도',0,`<select class="in" id="year" data-o="d" data-k="year">${YEARS.map(y=>`<option value="${y}"${+S.d.year===y?' selected':''}>${y}년</option>`).join('')}</select>`)+`</div>`;
+ if(i===1)b=field('ind','업종',1,chips('ind',IND,0,'chips grid2'),'업종을 골라주세요')+field('sales','최근 연매출',1,chips('sales',SALES,0),'매출 구간을 골라주세요')+field('emp','상시 근로자',1,chips('emp',EMP,0),'인원 구간을 골라주세요');
+ if(i===2){const p=(S.d.amt-10)/(3000-10)*100;b=field('amt','필요 금액',1,`<div class="amt"><b id="amtv">${won(S.d.amt)}</b><input type="range" id="amt" min="10" max="3000" step="10" value="${S.d.amt}" style="--p:${p}%" aria-label="필요 금액"><div class="ticks"><span>1천만</span><span>30억</span></div></div>`)
+  +field('use','자금 용도 (복수 선택)',1,chips('use',USE,1,'chips grid2'),'용도를 하나 이상 골라주세요')+field('when','희망 시기',1,chips('when',WHEN,0),'시기를 골라주세요')}
+ if(i===3)b=field('certs','보유 인증·이력 (복수 선택)',0,chips('certs',CERT,1,'chips grid2'))+`<p class="note">확인서는 상담 단계에서 받아요. 지금은 선택만 하면 돼요.</p>`;
+ return `<div class="step">${i+1} / 4 · ${st.t}</div><h1>${st.q.replace('\n','<br>')}</h1><p class="lead">${st.sub}</p>${b}`}
+
+function match(){const d=S.d,age=yr-d.year,si=SALES.indexOf(d.sales),ei=EMP.indexOf(d.emp),c=x=>d.certs.includes(x),tech=['제조','IT·SW','바이오·헬스'].includes(d.ind);
+ const P=[
+  {n:'중진공 정책자금',o:'중소벤처기업진흥공단',k:'융자',r:'연 2~3%대',cap:1000,t:'최대 8년',f:55+(age<=7?15:0)+(tech?10:0)+(c('벤처기업')||c('이노비즈')?10:0)+(d.use.includes('시설자금')?5:0),w:age<=7?'업력 7년 이내 창업기업 우대':'업력 무관 신청 가능'},
+  {n:'기술보증기금 보증',o:'기술보증기금',k:'보증',r:'보증료 연 1%대',cap:1500,t:'1년 단위 연장',f:48+(c('특허 보유')?18:0)+(c('기업부설연구소')?12:0)+(tech?10:0),w:c('특허 보유')?'특허 보유로 기술평가 가점':'기술 기반 업종 중심 심사'},
+  {n:'신용보증기금 보증',o:'신용보증기금',k:'보증',r:'보증료 연 1%대',cap:1500,t:'1년 단위 연장',f:42+(si>=3?20:si===2?10:0)+(ei>=2?10:0),w:si>=3?'매출 10억 이상으로 신용평가 유리':'매출 실적이 쌓이면 한도 상향'},
+  {n:'지역신용보증재단',o:'광역 신용보증재단',k:'보증',r:'보증료 연 1% 안팎',cap:300,t:'1~5년',f:si<=2?62+(ei<=1?8:0):30,w:'소기업·소상공인 소액 보증에 적합'},
+  {n:'정부 R&D 과제',o:'중기부·산업부 등',k:'출연',r:'상환 없음(민간부담 있음)',cap:500,t:'1~3년 과제',f:30+(d.use.includes('R&D')?20:0)+(c('기업부설연구소')?25:0)+(c('특허 보유')?10:0),w:c('기업부설연구소')?'연구소 보유로 주관기관 자격 충족':'연구소·전담부서 설립 시 유리'},
+  {n:'TIPS·VC 투자 연계',o:'운영사·벤처캐피탈',k:'투자',r:'지분 투자',cap:3000,t:'라운드별',f:28+(c('벤처기업')?18:0)+(tech&&age<=7?15:0)+(d.amt>=500?10:0),w:'성장 단계 기술기업에 적합'}];
+ const top=P.map(p=>({...p,f:Math.min(97,p.f),e:Math.min(d.amt,p.cap)})).sort((a,b)=>b.f-a.f).slice(0,4);
+ const tot=Math.min(d.amt,top.slice(0,3).reduce((s,p)=>s+p.e,0));return{top,tot}}
+
+function result(){const{top,tot}=match();return `
+<h1>${esc(S.d.name)}의<br>자금 노선이 나왔어요</h1>
+<div class="hero"><span>필요 금액 ${won(S.d.amt)} 중 예상 조달 가능</span><b>${won(tot)}</b><p>적합도 상위 3개 노선을 합친 추정치예요</p></div>
+<div class="route">${top.map((p,i)=>`<div class="stn${i===0?' top1':''}"><h3>${esc(p.n)}<span>적합 ${p.f}%</span></h3><p>${esc(p.o)}<span class="tag">${p.k}</span></p><div class="meter"><i style="width:${p.f}%"></i></div><div class="facts"><div><small>예상 한도</small><b>${won(p.e)}</b></div><div><small>조건</small><b>${esc(p.r)}</b></div><div><small>기간</small><b>${esc(p.t)}</b></div></div><p class="why">${esc(p.w)}</p></div>`).join('')}</div>
+<p class="note">입력값으로 계산한 예시 결과이며, 실제 한도·금리는 기관 심사에 따라 달라요.</p>`}
+
+function apply(){const A=S.a;return `
+<div class="step">마지막 단계</div><h1>전문가 상담을<br>신청할게요</h1><p class="lead">담당 매니저가 1영업일 안에 연락드려요.</p>
+${field('name','법인명',1,inp('name','d','예) 주식회사 비즈맵'),'법인명을 입력해주세요')}
+<div class="row2">${field('person','담당자 성함',1,inp('person','a','홍길동'),'성함을 입력해주세요')}${field('role','직책',0,inp('role','a','대표'))}</div>
+${field('email','이메일',1,inp('email','a','name@company.com','email','email'),'이메일 형식을 확인해주세요')}
+${field('phone','연락처',1,inp('phone','a','010-0000-0000','tel','tel'),'휴대폰 번호를 확인해주세요')}
+<div class="f"><div class="lb">연락 받기 편한 시간</div><div class="chips">${TIME.map(v=>`<button type="button" class="chip" data-at="${esc(v)}" aria-pressed="${A.time===v}">${esc(v)}</button>`).join('')}</div></div>
+${field('memo','문의 내용',0,`<textarea class="in" id="memo" data-o="a" data-k="memo" placeholder="예) 3개월 안에 시설자금이 필요해요">${esc(A.memo)}</textarea>`)}
+<div class="sec">신청 내용</div>
+<div class="summ"><div><span>필요 금액</span><b>${won(S.d.amt)}</b></div><div><span>용도</span><b>${esc(S.d.use.join(', ')||'-')}</b></div><div><span>희망 시기</span><b>${esc(S.d.when||'-')}</b></div><div><span>업종·매출</span><b>${esc(S.d.ind)} · ${esc(S.d.sales)}</b></div></div>
+<div class="f${S.err.ag1?' bad':''}" id="f-ag1"><div class="agree">
+<label class="ck all"><input type="checkbox" id="agall" ${A.ag1&&A.ag2&&A.ag3?'checked':''}>전체 동의</label>
+<label class="ck"><input type="checkbox" data-ag="ag1" ${A.ag1?'checked':''}>[필수] 개인정보 수집·이용 동의<em>보기</em></label>
+<label class="ck"><input type="checkbox" data-ag="ag2" ${A.ag2?'checked':''}>[선택] 제3자(금융기관) 제공 동의<em>보기</em></label>
+<label class="ck"><input type="checkbox" data-ag="ag3" ${A.ag3?'checked':''}>[선택] 자금 공고 알림 수신<em>보기</em></label>
+</div><div class="msg">필수 항목에 동의해주세요</div></div>`}
+
+function done(){return `<div class="done">
+<div class="seal"><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="var(--route)"/><path d="M14 25l7 7 13-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h1>상담 신청이 접수됐어요</h1><p class="lead" style="margin:0">${esc(S.a.person)}님, ${esc(S.a.email)}로 접수 내역을 보내드릴게요.</p>
+<div class="ticket">접수번호<b>${S.no}</b></div>
+<ol class="tl"><li class="on">신청 접수<small>방금 완료</small></li><li>담당 매니저 배정<small>1영업일 이내 · ${esc(S.a.phone)}로 연락</small></li><li>1:1 자금 상담<small>${esc(S.a.time)} 희망</small></li><li>서류 준비·기관 신청<small>사업계획서·재무제표 등 안내</small></li></ol>
+<p class="note">이 화면은 프론트엔드 시안이에요. 실제 전송은 연결돼 있지 않아요.</p></div>`}
+
+const back=`<button class="icon" id="back" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+function render(keep){const v=$('#view'),y=keep?v.scrollTop:0,sc=S.screen;
+ $('#top').innerHTML=sc==='home'||sc==='done'?`<div class="logo"><b><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 13V7l5-4 5 4v6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="9" r="1.8" fill="#fff"/></svg></b>비즈맵</div>`:back+`<div class="ttl">${sc==='step'?'자금 진단':sc==='result'?'진단 결과':'상담 신청'}</div>`;
+ $('#progWrap').innerHTML=sc==='step'?`<div class="prog"><i style="width:${(S.step+1)*25}%"></i></div>`:'';
+ v.innerHTML=sc==='home'?home():sc==='step'?stepView():sc==='result'?result():sc==='apply'?apply():done();
+ $('#foot').innerHTML=sc==='home'?`<button class="btn" id="go">${S.d.name?'이어서 진단하기':'무료 자금 진단 시작'}</button>`:sc==='step'?`<button class="btn" id="go">${S.step===3?'결과 보기':'다음'}</button>`:sc==='result'?`<button class="btn" id="go">이 결과로 상담 신청하기</button>`:sc==='apply'?`<button class="btn" id="go">신청하기</button>`:`<button class="btn ghost" id="go">처음으로</button>`;
+ v.scrollTop=y}
+
+const okEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e),dig=s=>String(s).replace(/\D/g,'');
+function check(){const d=S.d,a=S.a,e={};
+ if(S.screen==='step'){if(S.step===0){if(!d.name.trim())e.name=1;if(dig(d.biz).length!==10)e.biz=1}
+  if(S.step===1){if(!d.ind)e.ind=1;if(!d.sales)e.sales=1;if(!d.emp)e.emp=1}
+  if(S.step===2){if(!d.use.length)e.use=1;if(!d.when)e.when=1}}
+ if(S.screen==='apply'){if(!d.name.trim())e.name=1;if(!a.person.trim())e.person=1;if(!okEmail(a.email))e.email=1;if(!/^01\d{8,9}$/.test(dig(a.phone)))e.phone=1;if(!a.ag1)e.ag1=1}
+ S.err=e;return !Object.keys(e).length}
+let tt;const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';$('#phone').appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+
+function next(){const sc=S.screen;
+ if(sc==='home'){S.screen='step';S.step=S.d.name?Math.min(S.step,3):0;return render()}
+ if(sc==='done'){S={...S,screen:'home',step:0,err:{}};return render()}
+ if(!check()){render(true);const f=document.querySelector('.bad');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});toast('표시된 항목을 확인해주세요');return}
+ if(sc==='step'){if(S.step<3)S.step++;else S.screen='result';return render()}
+ if(sc==='result'){S.screen='apply';return render()}
+ if(sc==='apply'){const n=new Date(),p=x=>String(x).padStart(2,'0');S.no=`BM-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}-${String(Math.floor(1000+Math.random()*9000))}`;S.screen='done';try{localStorage.removeItem('bizmap-draft')}catch(e){}render()}}
+function prev(){S.err={};if(S.screen==='step'){if(S.step>0)S.step--;else S.screen='home'}else if(S.screen==='result'){S.screen='step';S.step=3}else if(S.screen==='apply')S.screen='result';render()}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='go')return next();if(t.id==='back')return prev();
+ if(t.dataset.chip){const k=t.dataset.chip,v=t.dataset.v;if(t.dataset.m==='1'){const a=S.d[k];S.d[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else S.d[k]=v;delete S.err[k];save();render(true)}
+ if(t.dataset.at){S.a.time=t.dataset.at;save();render(true)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='amt'){S.d.amt=+t.value;$('#amtv').textContent=won(S.d.amt);t.style.setProperty('--p',(S.d.amt-10)/(3000-10)*100+'%');return save()}
+ if(t.dataset.k){let v=t.value;
+  if(t.dataset.k==='biz'){const d=dig(v).slice(0,10);v=d.length>5?`${d.slice(0,3)}-${d.slice(3,5)}-${d.slice(5)}`:d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d;t.value=v}
+  if(t.dataset.k==='phone'){const d=dig(v).slice(0,11);v=d.length>7?`${d.slice(0,3)}-${d.slice(3,d.length-4)}-${d.slice(-4)}`:d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d;t.value=v}
+  S[t.dataset.o][t.dataset.k]=t.dataset.k==='year'?+v:v;if(S.err[t.dataset.k]){delete S.err[t.dataset.k];const f=$('#f-'+t.dataset.k);if(f)f.classList.remove('bad')}save()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='agall'){S.a.ag1=S.a.ag2=S.a.ag3=t.checked;delete S.err.ag1;save();render(true)}
+ else if(t.dataset.ag){S.a[t.dataset.ag]=t.checked;if(t.dataset.ag==='ag1')delete S.err.ag1;save();render(true)}
+ else if(t.tagName==='SELECT'){S.d[t.dataset.k]=t.dataset.k==='year'?+t.value:t.value;save()}});
+render();
+}
+</script>
+</body>
+</html>
