@@ -124,11 +124,11 @@ section[id]{scroll-margin-top:88px}
   display:flex;align-items:flex-start;
   background:var(--green-deep) url("hero-city.jpg") center/cover no-repeat;
 }
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,44,33,.62) 0%,rgba(10,44,33,.86) 55%,rgba(10,44,33,.97) 100%)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,44,33,.55) 0%,rgba(10,44,33,.82) 55%,rgba(10,44,33,.97) 100%)}
 .hero__in{position:relative;width:100%;display:flex;flex-direction:column;gap:28px}
 .hero h1{max-width:860px;color:var(--cream);text-wrap:balance}
 .hero .eyebrow{color:var(--gold)}
-.hero__text{max-width:560px;font-size:18px;line-height:1.72;color:rgba(247,243,232,.88)}
+.hero__text{max-width:600px;font-size:18px;line-height:1.72;color:rgba(247,243,232,.88)}
 .hero__actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:8px}
 .hero__tel{font-size:16px;color:var(--cream);border-bottom:1px solid rgba(247,243,232,.4);padding-bottom:2px}
 .hero__tel:hover{border-color:var(--cream)}
