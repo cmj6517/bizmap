@@ -15,11 +15,11 @@
 <body>
   <figure>
     <figcaption>390px · 서비스 카드 01~05</figcaption>
-    <iframe id="f1" src="/" title="mobile services top"></iframe>
+    <iframe id="f1" src="/?pv=3" title="mobile services top"></iframe>
   </figure>
   <figure>
     <figcaption>390px · 서비스 카드 06~10</figcaption>
-    <iframe id="f2" src="/" title="mobile services bottom"></iframe>
+    <iframe id="f2" src="/?pv=3" title="mobile services bottom"></iframe>
   </figure>
   <pre id="out">measuring…</pre>
 <script>
@@ -27,6 +27,8 @@
   function rows(doc){
     var out=[];
     out.push('doc scrollWidth/clientWidth: '+doc.documentElement.scrollWidth+' / '+doc.documentElement.clientWidth);
+    var ctaEl=doc.querySelector('.svc-cta');
+    out.push('CTA inline-style: '+(ctaEl.getAttribute('style')||'(none)')+' | computed gridColumn='+getComputedStyle(ctaEl).gridColumn+' padding='+getComputedStyle(ctaEl).padding);
     var tall=[];
     doc.querySelectorAll('.section *').forEach(function(el){
       var h=el.getBoundingClientRect().height;
@@ -50,6 +52,10 @@
   function ready(fr){
     fr.addEventListener('load', function(){
       var d=fr.contentDocument, w=fr.contentWindow;
+      // 검수 중 브라우저 캐시에 묻힌 옛 스타일을 물리치고 배포된 같은 파일을 새로 받아온다
+      [].slice.call(d.querySelectorAll('link[rel="stylesheet"]')).forEach(function(l){
+        if(l.href.indexOf('/assets/')>-1){ l.href = l.href.split('?')[0] + '?pv=3'; }
+      });
       w.scrollTo(0, d.querySelector('#services').offsetTop);
       setTimeout(function(){
         var n = fr.id==='f1' ? '05' : '08';
