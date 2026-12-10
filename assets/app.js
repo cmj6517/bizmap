@@ -2,14 +2,252 @@
 (function () {
   'use strict';
 
-  /* ---------- header shadow ---------- */
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (err) {}
+
+  /* ---------- scroll driver : 진행 바 · 헤더 · 히어로 패럴랙스 ---------- */
   var header = document.querySelector('.header');
-  if (header) {
-    var onScroll = function () {
-      header.classList.toggle('is-stuck', window.scrollY > 8);
+  var progressBar = document.querySelector('.progress span');
+  var parallax = document.querySelector('[data-parallax]');
+  var docEl = document.documentElement;
+  var framePending = false;
+
+  function paintScroll() {
+    framePending = false;
+    var y = window.pageYOffset || docEl.scrollTop || 0;
+    var max = docEl.scrollHeight - window.innerHeight;
+
+    if (header) header.classList.toggle('is-stuck', y > 8);
+    if (progressBar) {
+      var ratio = max > 0 ? y / max : 0;
+      progressBar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)).toFixed(4) + ')';
+    }
+    if (parallax && !reduceMotion) {
+      var hero = parallax.parentElement;
+      var rect = hero.getBoundingClientRect();
+      if (rect.bottom > -240) {
+        var shift = Math.min(y * 0.16, 140);
+        parallax.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0)';
+      }
+    }
+  }
+
+  function requestScrollPaint() {
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(paintScroll);
+  }
+
+  paintScroll();
+  window.addEventListener('scroll', requestScrollPaint, { passive: true });
+  window.addEventListener('resize', requestScrollPaint);
+
+  /* ---------- 지표 숫자 카운트업 ---------- */
+  function countUp(el) {
+    if (el.dataset.counted === '1') return;
+    el.dataset.counted = '1';
+
+    var target = parseFloat(el.getAttribute('data-count'));
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (!isFinite(target)) return;
+
+    if (reduceMotion || target === 0) {
+      el.textContent = target + suffix;
+      return;
+    }
+
+    var duration = 1150;
+    var startTime = null;
+
+    var step = function (now) {
+      if (startTime === null) startTime = now;
+      var p = Math.min(1, (now - startTime) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) window.requestAnimationFrame(step);
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.requestAnimationFrame(step);
+  }
+
+  var counters = [].slice.call(document.querySelectorAll('[data-count]'));
+  if (counters.length) {
+    if ('IntersectionObserver' in window) {
+      var countObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          countUp(entry.target);
+          countObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.4 });
+      counters.forEach(function (el) { countObserver.observe(el); });
+    } else {
+      counters.forEach(countUp);
+    }
+  }
+
+  /* ---------- 스크롤 리빌 ---------- */
+  var revealGroups = [
+    { sel: '.head', step: 0 },
+    { sel: '.pain-row', step: 70, axis: 'x' },
+    { sel: '.svc', step: 55 },
+    { sel: '.svc-cta', step: 0 },
+    { sel: '.step', step: 90 },
+    { sel: '.case', step: 70 },
+    { sel: '.principle', step: 80 },
+    { sel: '.timeline li', step: 55 },
+    { sel: '.docs', step: 0 },
+    { sel: '.quote__in', step: 0 },
+    { sel: '.apply-cta', step: 0 },
+    { sel: '.apply-info', step: 0 },
+    { sel: '.job', step: 70 },
+    { sel: '.careers__note', step: 0 },
+    { sel: '.cardnews__bar', step: 0 },
+    { sel: '.cn-card', step: 60 },
+    { sel: '.experts-note', step: 0 }
+  ];
+
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+
+    revealGroups.forEach(function (group) {
+      [].slice.call(document.querySelectorAll(group.sel)).forEach(function (el, i) {
+        el.classList.add('reveal');
+        if (group.axis === 'x') el.classList.add('reveal--x');
+        if (group.step) el.style.setProperty('--rd', Math.min(i, 8) * group.step + 'ms');
+        el.addEventListener('animationend', function (e) {
+          if (e.target !== el) return;
+          el.classList.remove('reveal', 'reveal--x', 'is-in');
+          el.style.removeProperty('--rd');
+        });
+        revealObserver.observe(el);
+      });
+    });
+  }
+
+  /* ---------- 현재 섹션 내비 표시 ---------- */
+  var navLinks = [].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    var linkMap = {};
+    navLinks.forEach(function (a) { linkMap[a.getAttribute('href').slice(1)] = a; });
+    var sectionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var link = linkMap[entry.target.id];
+        if (!link) return;
+        navLinks.forEach(function (a) { a.classList.remove('is-current'); });
+        link.classList.add('is-current');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    Object.keys(linkMap).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) sectionObserver.observe(section);
+    });
+  }
+
+  /* ---------- 전문위원 카드뉴스 ---------- */
+  var cardnews = document.querySelector('[data-cardnews]');
+  if (cardnews) {
+    var rail = cardnews.querySelector('[data-cn-rail]');
+    var cards = [].slice.call(cardnews.querySelectorAll('[data-cn-card]'));
+    var dotsWrap = cardnews.querySelector('[data-cn-dots]');
+    var posEl = cardnews.querySelector('[data-cn-pos]');
+    var prevBtn = cardnews.querySelector('[data-cn-prev]');
+    var nextBtn = cardnews.querySelector('[data-cn-next]');
+    var dots = [];
+    var pages = 0;
+
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var maxScroll = function () { return Math.max(0, rail.scrollWidth - rail.clientWidth); };
+
+    function metrics() {
+      var styles = window.getComputedStyle(rail);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+      var cardW = cards.length ? cards[0].getBoundingClientRect().width : 0;
+      return { gap: gap, step: cardW + gap };
+    }
+
+    function activeIndex() {
+      var step = metrics().step;
+      if (!step) return 0;
+      var max = maxScroll();
+      var i = Math.round(rail.scrollLeft / step);
+      if (rail.scrollLeft >= max - 2) i = Math.max(0, Math.round(max / step));
+      return Math.min(Math.max(i, 0), Math.max(pages - 1, 0));
+    }
+
+    function scrollToPage(i) {
+      var step = metrics().step;
+      if (!step) return;
+      var left = Math.min(Math.max(i, 0) * step, maxScroll());
+      if (rail.scrollTo) rail.scrollTo({ left: left, behavior: reduceMotion ? 'auto' : 'smooth' });
+      else rail.scrollLeft = left;
+    }
+
+    function sync() {
+      var i = activeIndex();
+      if (posEl) posEl.textContent = pad(i + 1) + ' / ' + pad(cards.length);
+      dots.forEach(function (dot, k) {
+        dot.classList.toggle('is-active', k === i);
+        dot.setAttribute('aria-current', k === i ? 'true' : 'false');
+      });
+      if (prevBtn) prevBtn.disabled = rail.scrollLeft <= 2;
+      if (nextBtn) nextBtn.disabled = rail.scrollLeft >= maxScroll() - 2;
+    }
+
+    function buildDots() {
+      var step = metrics().step;
+      var next = step ? Math.max(1, Math.round(maxScroll() / step) + 1) : 1;
+      if (next === pages) { sync(); return; }
+      pages = next;
+      dotsWrap.innerHTML = '';
+      dots = [];
+      for (var k = 0; k < pages; k += 1) {
+        (function (index) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'cn-dot';
+          dot.setAttribute('aria-label', (index + 1) + '번째 카드 보기');
+          dot.addEventListener('click', function () { scrollToPage(index); });
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        })(k);
+      }
+      sync();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { scrollToPage(activeIndex() - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { scrollToPage(activeIndex() + 1); });
+
+    rail.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        scrollToPage(activeIndex() + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+
+    /* 트랙패드/터치 스와이프는 브라우저 스냅에 맡기고, 표시만 따라갑니다 */
+    var railTick = false;
+    rail.addEventListener('scroll', function () {
+      if (railTick) return;
+      railTick = true;
+      window.requestAnimationFrame(function () { railTick = false; sync(); });
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+      window.requestAnimationFrame(buildDots);
+    });
+
+    buildDots();
+    window.addEventListener('load', buildDots);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildDots);
   }
 
   /* ---------- mobile nav ---------- */
@@ -77,6 +315,7 @@
   var resultEmpty = document.getElementById('resultEmpty');
   var resultList = document.getElementById('resultList');
   var resultLink = document.getElementById('resultLink');
+  var resultMeter = document.getElementById('resultMeter');
 
   if (checkList && resultList) {
     var buttons = [];
@@ -103,6 +342,10 @@
       buttons.forEach(function (b, i) { if (b.getAttribute('aria-pressed') === 'true') picked.push(i); });
 
       resultCount.textContent = '8개 중 ' + picked.length + '개 해당';
+      resultCount.classList.remove('is-bump');
+      void resultCount.offsetWidth;
+      resultCount.classList.add('is-bump');
+      if (resultMeter) resultMeter.style.width = (picked.length / STATEMENTS.length * 100) + '%';
 
       if (!picked.length) {
         resultEmpty.hidden = false;
@@ -128,7 +371,7 @@
       });
 
       resultList.innerHTML = rows.map(function (r, i) {
-        return '<li><span class="result__no">' + (i + 1) + '</span><span>' +
+        return '<li style="animation-delay:' + (i * 55) + 'ms"><span class="result__no">' + (i + 1) + '</span><span>' +
           '<span class="result__f">' + r.name + '</span>' +
           '<span class="result__r">' + r.reasons.join(' · ') + '</span>' +
           '</span></li>';
