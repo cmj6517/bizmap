@@ -5,42 +5,29 @@
 <meta name="robots" content="noindex,nofollow">
 <title>전문위원 세로 나열 검수용 임시 프리뷰</title>
 <style>
-  body{margin:0;background:#e8e4da;padding:16px;font:13px/1.5 monospace;color:#222}
-  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  body{margin:0;background:#e8e4da;padding:10px;font:12px/1.4 monospace;color:#222}
+  .row{display:flex;gap:8px;align-items:flex-start}
   figure{margin:0}
-  figcaption{font-size:12px;padding:4px 0}
+  figcaption{font-size:11px;padding:2px 0}
   iframe{border:0;background:#fff;display:block}
   iframe.m{width:390px;height:844px}
-  iframe.t{width:900px;height:700px}
-  iframe.d{width:1280px;height:760px}
-  pre{font-size:11px;line-height:1.5;white-space:pre-wrap;max-width:1400px}
+  iframe.d{width:1280px;height:800px;transform:scale(.72);transform-origin:0 0}
   #ready{position:fixed;left:-9999px;top:0;font-size:10px}
+  pre{font-size:11px;white-space:pre-wrap;margin:6px 0;max-width:1900px}
 </style>
 </head>
 <body>
-<div class="row" id="row">
-  <figure><figcaption>390 · 세로 나열</figcaption><iframe class="m" id="m" src="/?pv=6" title="비즈랩 모바일 390px"></iframe></figure>
-  <figure><figcaption>900 · 2열</figcaption><iframe class="t" id="t" src="/?pv=6" title="비즈랩 태블릿 900px"></iframe></figure>
-  <figure><figcaption>1280 · 3열</figcaption><iframe class="d" id="d" src="/?pv=6" title="비즈랩 데스크톱 1280px"></iframe></figure>
-</div>
+<div class="row" id="row"></div>
 <pre id="out">measuring…</pre>
 <span id="ready"></span>
 <script>
 (function(){
-  var CACHE = '?pv=6';
+  var CACHE = '?pv=7';
   var q = new URLSearchParams(location.search);
-  var frame = parseInt(q.get('frame') || '', 10);
-  var single = !isNaN(frame);
-  var m = document.getElementById('m');
+  var mode = q.get('mode') || 'strip';
+  var row = document.getElementById('row');
   var outEl = document.getElementById('out');
-
-  if (single) {
-    document.getElementById('row').querySelectorAll('figure')[1].remove();
-    document.getElementById('row').querySelectorAll('figure')[1].remove();
-    outEl.style.display = 'none';
-    m.setAttribute('aria-hidden', 'true');
-    m.setAttribute('tabindex', '-1');
-  }
+  var STEP = 844, FRAMES = 4;
 
   function prep(fr){
     var d = fr.contentDocument;
@@ -53,8 +40,24 @@
     return d;
   }
 
-  function report(name, fr){
-    var d = fr.contentDocument, w = fr.contentWindow;
+  function makeFrame(cls, title){
+    var fig = document.createElement('figure');
+    var cap = document.createElement('figcaption');
+    cap.textContent = title;
+    var fr = document.createElement('iframe');
+    fr.className = cls;
+    fr.setAttribute('title', title);
+    fr.src = '/?pv=7&k=' + Math.random().toString(36).slice(2, 7);
+    fig.appendChild(cap);
+    fig.appendChild(fr);
+    row.appendChild(fig);
+    return fr;
+  }
+
+  var pending = 0, report = [];
+
+  function measure(fr, label){
+    var d = fr.contentDocument, sec = d.querySelector('#experts');
     var grid = d.querySelector('.experts-grid');
     var gs = grid ? getComputedStyle(grid) : null;
     var cards = [].slice.call(d.querySelectorAll('.cn-card'));
@@ -62,56 +65,58 @@
       var r = c.getBoundingClientRect();
       return Math.round(r.width) + 'x' + Math.round(r.height);
     });
-    var sec = d.querySelector('#experts');
-    return '[' + name + '] vw ' + d.documentElement.clientWidth
-      + ' | doc scrollW ' + d.documentElement.scrollWidth + ' / clientW ' + d.documentElement.clientWidth
-      + '\n  rail:' + !!d.querySelector('.cn-rail') + ' dots:' + !!d.querySelector('.cn-dots')
-      + ' arrows:' + !!d.querySelector('.cbtn') + ' railOverflowX:' + (!!d.querySelector('.cn-rail') ? getComputedStyle(d.querySelector('.cn-rail')).overflowX : '-')
-      + '\n  grid: ' + (gs ? gs.display + ' cols ' + gs.gridTemplateColumns + ' gap ' + gs.gap : 'MISSING')
-      + '\n  #experts h ' + Math.round(sec.getBoundingClientRect().height) + ' | cards ' + cards.length + ': ' + sizes.join(' ');
+    report.push('[' + label + '] vw ' + d.documentElement.clientWidth
+      + ' | doc scrollW ' + d.documentElement.scrollWidth
+      + ' | rail:' + !!d.querySelector('.cn-rail') + ' dots:' + !!d.querySelector('.cn-dots')
+      + ' arrows:' + !!d.querySelector('.cbtn')
+      + '\n  grid ' + (gs ? gs.display + ' / ' + gs.gridTemplateColumns + ' / gap ' + gs.gap : 'MISSING')
+      + '\n  #experts h ' + Math.round(sec.getBoundingClientRect().height)
+      + ' | cards ' + cards.length + ' ' + sizes.join(' '));
+    return sec;
   }
 
-  function scrollTo(win, doc, y){
-    win.scrollTo(0, y);
+  function done(){
+    pending -= 1;
+    if (pending <= 0) {
+      outEl.textContent = report.join('\n\n');
+      document.getElementById('ready').textContent = 'READY';
+    }
   }
 
-  var mDone = false, tDone = false, dDone = false;
-  function flush(){
-    if (!(mDone && tDone && dDone)) return;
-    outEl.textContent = report('390', m) + '\n\n' + report('900', t) + '\n\n' + report('1280', d);
-  }
-
-  function afterLoad(fr, cb){
-    var d = prep(fr);
-    var run = function(){ setTimeout(cb, 350); };
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(run); else run();
-  }
-
-  m.addEventListener('load', function(){
-    afterLoad(m, function(){
-      var d = m.contentDocument, w = m.contentWindow, sec = d.querySelector('#experts');
-      var base = sec.getBoundingClientRect().top + w.scrollY - 8;
-      scrollTo(w, d, single ? base + frame * 844 : base);
-      mDone = true; flush();
-      if (single) document.getElementById('ready').textContent = 'READY';
+  if (mode === 'desktop') {
+    var fd = makeFrame('d', '1280 · 3열');
+    pending = 1;
+    fd.addEventListener('load', function(){
+      var d = prep(fd), w = fd.contentWindow;
+      var run = function(){
+        setTimeout(function(){
+          var sec = measure(fd, '1280');
+          w.scrollTo(0, sec.getBoundingClientRect().top + w.scrollY - 60);
+          done();
+        }, 300);
+      };
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(run); else run();
     });
-  });
-
-  if (!single) {
-    t.addEventListener('load', function(){
-      afterLoad(t, function(){
-        var d = t.contentDocument, w = t.contentWindow;
-        scrollTo(w, d, d.querySelector('#experts').getBoundingClientRect().top + w.scrollY - 8);
-        tDone = true; flush();
-      });
-    });
-    d.addEventListener('load', function(){
-      afterLoad(d, function(){
-        var d2 = d.contentDocument, w = d.contentWindow;
-        scrollTo(w, d2, d2.querySelector('#experts').getBoundingClientRect().top + w.scrollY - 8);
-        dDone = true; flush();
-      });
-    });
+  } else {
+    pending = FRAMES;
+    for (var i = 0; i < FRAMES; i += 1) {
+      (function(idx){
+        var fr = makeFrame('m', '390 · ' + (idx * STEP + 1) + '–' + ((idx + 1) * STEP) + 'px');
+        fr.addEventListener('load', function(){
+          var d = prep(fr), w = fr.contentWindow;
+          var run = function(){
+            setTimeout(function(){
+              var sec = d.querySelector('#experts');
+              var base = sec.getBoundingClientRect().top + w.scrollY - 8;
+              w.scrollTo(0, base + idx * STEP);
+              if (idx === 0) measure(fr, '390');
+              done();
+            }, 300);
+          };
+          if (d.fonts && d.fonts.ready) d.fonts.ready.then(run); else run();
+        });
+      })(i);
+    }
   }
 })();
 </script>
